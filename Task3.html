@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive Web Design with Weather API</title>
+    <style>
+        /* General Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Body Styling */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            margin: 0;
+        }
+
+        /* Header Styling */
+        header {
+            background-color: #333;
+            color: white;
+            padding: 20px 10px;
+            text-align: center;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+        }
+
+        /* Navigation Menu */
+        nav {
+            display: flex;
+            justify-content: center;
+            background-color: #444;
+            padding: 10px;
+        }
+
+        nav a {
+            color: white;
+            padding: 14px 25px;
+            text-decoration: none;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            background-color: #ff6347;
+        }
+
+        /* Responsive Grid Layout for Main Content */
+        .container {
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-gap: 20px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .container .main-content, .container .sidebar {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .main-content {
+            grid-column: 1 / -1;
+        }
+
+        .sidebar {
+            display: none;
+        }
+
+        /* Footer Styling */
+        footer {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+
+        footer p {
+            font-size: 1rem;
+        }
+
+        /* Media Queries */
+        /* Small Screens (Phones and below 600px) */
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            nav {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            nav a {
+                padding: 12px 20px;
+                text-align: center;
+            }
+
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .main-content {
+                grid-column: 1 / -1;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            footer p {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Medium Screens (Tablets) */
+        @media (min-width: 601px) and (max-width: 1024px) {
+            header h1 {
+                font-size: 2.2rem;
+            }
+
+            .container {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .sidebar {
+                display: block;
+            }
+
+            footer p {
+                font-size: 1rem;
+            }
+        }
+
+        /* Large Screens (Desktops and Larger) */
+        @media (min-width: 1025px) {
+            .container {
+                grid-template-columns: 3fr 1fr;
+            }
+
+            .sidebar {
+                display: block;
+            }
+
+            footer p {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Styling for Forms */
+        .form-container {
+            margin-top: 20px;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-container input,
+        .form-container textarea,
+        .form-container button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .form-container button {
+            background-color: #ff6347;
+            color: white;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .form-container button:hover {
+            background-color: #e53d29;
+        }
+
+        /* Card Styles */
+        .card {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 1.8rem;
+        }
+
+        .card p {
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        .card button {
+            padding: 10px 20px;
+            background-color: #ff6347;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .card button:hover {
+            background-color: #e53d29;
+        }
+
+        /* Card Grid Layout for Desktop */
+        @media (min-width: 1025px) {
+            .card-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 20px;
+            }
+        }
+
+        /* Weather Error Styling */
+        .error {
+            color: red;
+        }
+
+        .weather-info {
+            font-size: 1.2rem;
+            margin-top: 20px;
+        }
+
+        .weather-info p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1>Responsive Web Design with Weather API</h1>
+    </header>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#">Home</a>
+        <a href="#">About</a>
+        <a href="#">Services</a>
+        <a href="#">Contact</a>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div class="container">
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <h2>Main Content Section</h2>
+            <p>This is the main content of the page. The layout adapts based on the screen size. Resize the window to see the responsiveness in action!</p>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>Sidebar</h2>
+            <p>This is a sidebar that appears on larger screens (tablets and above).</p>
+        </div>
+    </div>
+
+    <!-- Card Grid Section for Larger Screens -->
+    <div class="container card-grid">
+        <div class="card">
+            <h2>Card 1</h2>
+            <p>This is an example of a card. It looks good on both small and large screens.</p>
+            <button>Learn More</button>
+        </div>
+        <div class="card">
+            <h2>Card 2</h2>
+            <p>This is another card. Check how the layout adapts on various devices.</p>
+            <button>Learn More</button>
+        </div>
+        <div class="card">
+            <h2>Card 3</h2>
+            <p>This is the third card. Resize the window to see the changes.</p>
+            <button>Learn More</button>
+        </div>
+    </div>
+
+    <!-- Weather Section -->
+    <div class="container">
+        <div class="form-container">
+            <h2>Weather Information</h2>
+            <input type="text" id="city-name" placeholder="Enter city name" />
+            <button onclick="getWeather()">Get Weather</button>
+            <div id="weather-info" class="weather-info"></div>
+            <div id="weather-error" class="error"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 Responsive Design Example. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // Weather API Integration
+        const apiKey = "5c3547d74fdb4381a89f385df8d14fbc"; // Your OpenWeather API Key
+
+        function getWeather() {
+            const city = document.getElementById("city-name").value.trim();
+            if (!city) {
+                document.getElementById("weather-error").innerText = "Please enter a city name.";
+                return;
+            }
+
+            fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.cod === 200) {
+                        const weatherInfo = `
+                            <p>City: ${data.name}</p>
+                            <p>Temperature: ${data.main.temp}°C</p>
+                            <p>Weather: ${data.weather[0].description}</p>
+                            <p>Humidity: ${data.main.humidity}%</p>
+                        `;
+                        document.getElementById("weather-info").innerHTML = weatherInfo;
+                        document.getElementById("weather-error").innerText = "";
+                    } else {
+                        document.getElementById("weather-error").innerText = "City not found.";
+                    }
+                })
+                .catch(error => {
+                    document.getElementById("weather-error").innerText = "Error fetching weather data.";
+                });
+        }
+    </script>
+
+</body>
+</html>
